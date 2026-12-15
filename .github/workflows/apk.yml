@@ -28,6 +28,18 @@ jobs:
       - name: Create Android project
         run: flutter create --platforms=android --project-name stock_manager --org com.huzaifa.stockmanager .
 
+      - name: Add microphone and speech permissions
+        run: |
+          python3 - <<'PY'
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p).read()
+          if 'RECORD_AUDIO' not in s:
+              s = s.replace('<application', '<uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <application', 1)
+          if 'RecognitionService' not in s:
+              s = s.replace('<application', '<queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries>\n    <application', 1)
+          open(p, 'w').write(s)
+          PY
+
       - name: Install packages
         run: flutter pub get
 
