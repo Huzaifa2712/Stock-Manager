@@ -26,7 +26,7 @@ class StockApp extends StatelessWidget {
           elevation: 0,
           margin: EdgeInsets.zero,
         ),
-        pageTransitionsTheme: const PageTransitionsTheme(builders: {
+        pageTransitionsTheme: PageTransitionsTheme(builders: {
           TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
           TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
         }),
