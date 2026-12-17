@@ -85,6 +85,7 @@ const _fillers = {
   'yeh', 'wo', 'woh', 'is', 'us', 'aur', 'and', 'or', 'the', 'a', 'an', 'of', 'my', 'are',
   'please', 'plz', 'pls', 'lo', 'le', 'liya', 'lia', 'gaya', 'gayi', 'gaye', 'hua', 'hui',
   'hona', 'do', 'dalo', 'karna', 'bhi', 'thoda', 'thodi', 'quantity', 'qty', 'cheez',
+  'kiya', 'kiye', 'kiyi', 'diya', 'diye', 'laga', 'lagaya',
 };
 
 const _medWords = {
