@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
-import 'data.dart';
+import 'theme.dart';
 
-/// Voice input. Uses the phone's speech recognizer (Urdu, English or Pakistani English if installed).
+/// Voice input using the phone's speech recognizer.
+/// Picks Urdu, Pakistani English or English if the phone has it installed.
 class VoiceHelper {
   static final SpeechToText _stt = SpeechToText();
   static bool _ready = false;
@@ -57,7 +58,7 @@ class VoiceHelper {
 class MicButton extends StatefulWidget {
   final void Function(String text, bool isFinal) onText;
   final double size;
-  const MicButton({super.key, required this.onText, this.size = 42});
+  const MicButton({super.key, required this.onText, this.size = 36});
 
   @override
   State<MicButton> createState() => _MicButtonState();
@@ -111,11 +112,12 @@ class _MicButtonState extends State<MicButton> {
         height: widget.size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: active ? Colors.red : kGreen.withOpacity(0.12),
+          color: active ? Colors.red : kPrimary.withOpacity(0.12),
         ),
         child: Icon(
           active ? Icons.stop_rounded : Icons.mic_rounded,
-          color: active ? Colors.white : kGreen,
+          size: 20,
+          color: active ? Colors.white : kPrimary,
         ),
       ),
     );

@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 
-import 'data.dart';
-import 'ui.dart';
+import 'home_page.dart';
+import 'inventory_page.dart';
+import 'reports_page.dart';
+import 'settings_page.dart';
+import 'sheets.dart';
+import 'store.dart';
+import 'theme.dart';
+import 'widgets.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,19 +23,7 @@ class StockApp extends StatelessWidget {
     return MaterialApp(
       title: 'Stock Manager',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: kGreen),
-        scaffoldBackgroundColor: kBg,
-        cardTheme: const CardThemeData(
-          color: Colors.white,
-          elevation: 0,
-          margin: EdgeInsets.zero,
-        ),
-        pageTransitionsTheme: PageTransitionsTheme(builders: {
-          TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
-        }),
-      ),
+      theme: buildTheme(),
       home: const Root(),
     );
   }
@@ -43,21 +37,22 @@ class Root extends StatefulWidget {
 }
 
 class _RootState extends State<Root> {
-  final PageController _pc = PageController();
-  int tab = 0;
+  final PageController _pages = PageController();
+  int _tab = 0;
 
-  void goTab(int i) {
-    setState(() => tab = i);
-    _pc.animateToPage(
+  void _goTab(int i) {
+    if (i == _tab) return;
+    setState(() => _tab = i);
+    _pages.animateToPage(
       i,
-      duration: const Duration(milliseconds: 350),
+      duration: const Duration(milliseconds: 320),
       curve: Curves.easeOutCubic,
     );
   }
 
   @override
   void dispose() {
-    _pc.dispose();
+    _pages.dispose();
     super.dispose();
   }
 
@@ -68,31 +63,32 @@ class _RootState extends State<Root> {
         return const Scaffold(body: Center(child: CircularProgressIndicator()));
       }
       return Scaffold(
-        body: Stack(
+        body: PageView(
+          controller: _pages,
+          onPageChanged: (i) => setState(() => _tab = i),
           children: [
-            PageView(
-              controller: _pc,
-              onPageChanged: (i) => setState(() => tab = i),
-              children: [
-                HomeTab(onTab: goTab),
-                const InventoryScreen(),
-                const ReportsScreen(),
-                const SettingsScreen(),
-              ],
-            ),
-            Positioned(
-              left: 16,
-              right: 16,
-              bottom: 16,
-              child: FloatingNav(index: tab, onChanged: goTab),
-            ),
-            Positioned(
-              right: 16,
-              bottom: 92,
-              child: AskAiButton(onTap: () => showAssistant(ctx)),
-            ),
+            HomePage(onTab: _goTab),
+            const InventoryScreen(),
+            const ReportsScreen(),
+            const SettingsScreen(),
           ],
         ),
+        bottomNavigationBar: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            child: FloatingNav(index: _tab, onChanged: _goTab),
+          ),
+        ),
+        floatingActionButton: FloatingActionButton.extended(
+          backgroundColor: kPrimary,
+          foregroundColor: Colors.white,
+          elevation: 4,
+          icon: const Icon(Icons.smart_toy_rounded),
+          label: const Text('Ask AI', style: TextStyle(fontWeight: FontWeight.w700)),
+          onPressed: () => showAssistant(ctx),
+        ),
+        floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       );
     });
   }

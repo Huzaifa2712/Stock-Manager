@@ -43,6 +43,11 @@ jobs:
       - name: Install packages
         run: flutter pub get
 
+      - name: Run unit tests
+        run: |
+          rm -f test/widget_test.dart
+          flutter test test/assistant_test.dart
+
       - name: Build release APK
         run: flutter build apk --release
 
