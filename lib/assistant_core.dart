@@ -115,6 +115,9 @@ final Set<String> _stop = {
   'khatam',
   'kam',
   'low',
+  // Command verb forms users type after an item name.
+  'krdo', 'kardo', 'karde', 'kardein', 'krdein', 'krna', 'karna', 'kro', 'karo',
+  'dedo', 'dein', 'karein', 'krein', 'kardiye', 'krdiye', 'dijiye',
 };
 
 const helpText = 'Main ye kaam kar sakta hun:\n'

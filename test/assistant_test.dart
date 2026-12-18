@@ -60,6 +60,14 @@ void main() {
     expect(r.text, helpText);
   });
 
+  test('"krdo" after a greeting is a command word, not part of the item name', () {
+    final r = ask('hello aata add krdo');
+    expect(r.action, isA<ChangeQtyAction>());
+    final act = r.action as ChangeQtyAction;
+    expect(act.item.name, 'Atta');
+    expect(act.delta, 1);
+  });
+
   test('a new item is created only when asked to add it', () {
     final r = ask('bread 2 add karo');
     expect(r.action, isA<AddItemAction>());

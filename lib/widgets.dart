@@ -111,7 +111,6 @@ class ItemTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = sectionStyle(item.section);
-    final status = statusOf(item);
     final meta = item.expiryLabel.isEmpty
         ? item.section
         : '${item.section} • exp ${item.expiryLabel}';
@@ -156,12 +155,17 @@ class ItemTile extends StatelessWidget {
                         style: const TextStyle(color: kMuted, fontSize: 12),
                       ),
                       const SizedBox(height: 4),
-                      StatusPill(status: status),
+                      Text(
+                        '${item.qty} ${item.unitLabel}',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                          color: kPrimaryDark,
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
-                QtyStepper(item: item),
               ],
             ),
           ),

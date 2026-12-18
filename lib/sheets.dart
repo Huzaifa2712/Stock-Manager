@@ -547,7 +547,6 @@ class _Bubble extends StatelessWidget {
                           style: const TextStyle(color: kInk, fontWeight: FontWeight.w700),
                         ),
                       ),
-                      StatusPill(status: statusOf(it)),
                     ],
                   ),
                 ),
