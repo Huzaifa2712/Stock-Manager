@@ -9,7 +9,8 @@ import 'widgets.dart';
 
 class HomePage extends StatefulWidget {
   final ValueChanged<int> onTab;
-  const HomePage({super.key, required this.onTab});
+  final VoidCallback onAi;
+  const HomePage({super.key, required this.onTab, required this.onAi});
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -64,6 +65,7 @@ class _HomePageState extends State<HomePage> {
               _HomeHeader(
                 onBell: () => _openInventory(filter: 'low'),
                 onAvatar: () => widget.onTab(3),
+                onAi: widget.onAi,
               ),
               Positioned(
                 left: 16,
@@ -256,7 +258,8 @@ class _HomePageState extends State<HomePage> {
 class _HomeHeader extends StatelessWidget {
   final VoidCallback onBell;
   final VoidCallback onAvatar;
-  const _HomeHeader({required this.onBell, required this.onAvatar});
+  final VoidCallback onAi;
+  const _HomeHeader({required this.onBell, required this.onAvatar, required this.onAi});
 
   @override
   Widget build(BuildContext context) {
@@ -294,6 +297,11 @@ class _HomeHeader extends StatelessWidget {
                     style: TextStyle(color: Colors.white70, fontSize: 12.5)),
               ],
             ),
+          ),
+          IconButton(
+            tooltip: 'Ask AI',
+            onPressed: onAi,
+            icon: const Icon(Icons.smart_toy_rounded, color: Colors.white, size: 25),
           ),
           Stack(
             clipBehavior: Clip.none,

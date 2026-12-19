@@ -60,6 +60,16 @@ class _InventoryScreenState extends State<InventoryScreen> {
       final now = DateTime.now();
       final list = store.items.where((it) => _matches(it, now)).toList();
       return Scaffold(
+        // Opened from Home (pushed route): it needs its own add button.
+        floatingActionButton: canGoBack
+            ? FloatingActionButton.extended(
+                backgroundColor: kPrimary,
+                foregroundColor: Colors.white,
+                icon: const Icon(Icons.add_rounded),
+                label: const Text('Add item', style: TextStyle(fontWeight: FontWeight.w700)),
+                onPressed: () => showItemSheet(ctx, defaultSection: widget.section),
+              )
+            : null,
         body: SafeArea(
           bottom: false,
           child: Column(
@@ -68,15 +78,6 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 title: widget.section ?? 'Inventory',
                 subtitle: '${list.length} items',
                 showBack: canGoBack,
-                action: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: kPrimary,
-                    foregroundColor: Colors.white,
-                  ),
-                  onPressed: () => showItemSheet(ctx, defaultSection: widget.section),
-                  icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text('Add item'),
-                ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),

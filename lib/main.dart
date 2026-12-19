@@ -67,7 +67,7 @@ class _RootState extends State<Root> {
           controller: _pages,
           onPageChanged: (i) => setState(() => _tab = i),
           children: [
-            HomePage(onTab: _goTab),
+            HomePage(onTab: _goTab, onAi: () => showAssistant(ctx)),
             const InventoryScreen(),
             const ReportsScreen(),
             const SettingsScreen(),
@@ -80,14 +80,17 @@ class _RootState extends State<Root> {
             child: FloatingNav(index: _tab, onChanged: _goTab),
           ),
         ),
-        floatingActionButton: FloatingActionButton.extended(
-          backgroundColor: kPrimary,
-          foregroundColor: Colors.white,
-          elevation: 4,
-          icon: const Icon(Icons.smart_toy_rounded),
-          label: const Text('Ask AI', style: TextStyle(fontWeight: FontWeight.w700)),
-          onPressed: () => showAssistant(ctx),
-        ),
+        // Add item floats on Home and Inventory only.
+        floatingActionButton: _tab <= 1
+            ? FloatingActionButton.extended(
+                backgroundColor: kPrimary,
+                foregroundColor: Colors.white,
+                elevation: 4,
+                icon: const Icon(Icons.add_rounded),
+                label: const Text('Add item', style: TextStyle(fontWeight: FontWeight.w700)),
+                onPressed: () => showItemSheet(ctx),
+              )
+            : null,
         floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       );
     });
