@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'inventory_page.dart';
+import 'tasks_page.dart';
 import 'models.dart';
 import 'sheets.dart';
 import 'store.dart';
@@ -222,11 +223,14 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _QuickTile(
-                    label: 'Reports',
-                    icon: Icons.bar_chart_rounded,
+                    label: 'Kaam',
+                    icon: Icons.checklist_rounded,
                     color: const Color(0xFF2378D8),
                     bg: const Color(0xFFE6F0FD),
-                    onTap: () => widget.onTab(2),
+                    badge: store.tasks.where((t) => !t.done).length,
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => const TasksScreen(showBack: true),
+                    )),
                   ),
                 ),
               ],

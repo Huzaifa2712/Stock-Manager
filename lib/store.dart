@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'assistant_core.dart';
 import 'models.dart';
+import 'task.dart';
 
 /// One app-wide store. Every screen listens to it, so a change shows up everywhere at once.
 final Store store = Store();
@@ -15,15 +16,18 @@ class Store extends ChangeNotifier {
   static const _itemsKey = 'items_v1';
   static const _sectionsKey = 'sections_v1';
   static const _expensesKey = 'expenses_v1';
+  static const _tasksKey = 'tasks_v1';
 
   List<String> sections = ['Groceries', 'Medicines', 'Cleaning'];
   List<StockItem> items = [];
   List<Expense> expenses = [];
+  List<Task> tasks = [];
   bool loaded = false;
 
   String? _groupId;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _itemSub;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _expenseSub;
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _taskSub;
 
   Future<void> load() async {
     try {
@@ -45,6 +49,15 @@ class Store extends ChangeNotifier {
     } catch (_) {
       // Corrupt saved data: start with what could be read instead of crashing.
     }
+    try {
+      final p = await SharedPreferences.getInstance();
+      final t = p.getString(_tasksKey);
+      if (t != null) {
+        tasks = (jsonDecode(t) as List)
+            .map((x) => Task.fromJson(Map<String, dynamic>.from(x as Map)))
+            .toList();
+      }
+    } catch (_) {}
     if (sections.isEmpty) sections = ['Groceries'];
     loaded = true;
     notifyListeners();
@@ -55,6 +68,7 @@ class Store extends ChangeNotifier {
     await p.setString(_sectionsKey, jsonEncode(sections));
     await p.setString(_itemsKey, jsonEncode(items.map((e) => e.toJson()).toList()));
     await p.setString(_expensesKey, jsonEncode(expenses.map((e) => e.toJson()).toList()));
+    await p.setString(_tasksKey, jsonEncode(tasks.map((t) => t.toJson()).toList()));
   }
 
   /// Call after any change. Updates the screens right away and saves to the phone.
@@ -71,8 +85,10 @@ class Store extends ChangeNotifier {
     if (gid == _groupId) return;
     _itemSub?.cancel();
     _expenseSub?.cancel();
+    _taskSub?.cancel();
     _itemSub = null;
     _expenseSub = null;
+    _taskSub = null;
     _groupId = gid;
     if (gid == null) return;
 
@@ -114,6 +130,23 @@ class Store extends ChangeNotifier {
       notifyListeners();
       _persist().catchError((_) {});
     }, onError: (_) {});
+    var firstTasks = true;
+    _taskSub = root.collection('tasks').snapshots().listen((snap) {
+      final remote = snap.docs.map((d) => Task.fromJson(d.data())).toList();
+      if (firstTasks) {
+        final remoteIds = snap.docs.map((d) => d.id).toSet();
+        final extra = tasks.where((t) => !remoteIds.contains(t.id)).toList();
+        for (final t in extra) {
+          _cloudSet('tasks', t.id, t.toJson());
+        }
+        tasks = [...remote, ...extra];
+        firstTasks = false;
+      } else {
+        tasks = remote;
+      }
+      notifyListeners();
+      _persist().catchError((_) {});
+    }, onError: (_) {});
   }
 
   void _cloudSet(String collection, String id, Map<String, dynamic> data) {
@@ -138,6 +171,29 @@ class Store extends ChangeNotifier {
         .doc(id)
         .delete()
         .catchError((_) {});
+  }
+
+  // ---- Tasks ---------------------------------------------------------------
+
+  void addTask(String title) {
+    final text = title.trim();
+    if (text.isEmpty) return;
+    final task = Task(id: newId(), title: text);
+    tasks.add(task);
+    _cloudSet('tasks', task.id, task.toJson());
+    save();
+  }
+
+  void toggleTask(Task t) {
+    t.done = !t.done;
+    _cloudSet('tasks', t.id, t.toJson());
+    save();
+  }
+
+  void removeTask(String id) {
+    tasks.removeWhere((t) => t.id == id);
+    _cloudDelete('tasks', id);
+    save();
   }
 
   // ---- Items ---------------------------------------------------------------
