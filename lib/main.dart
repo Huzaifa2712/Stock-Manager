@@ -13,7 +13,7 @@ import 'widgets.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  store.load();
+  await store.load();
   await initFirebase();
   await group.load().timeout(const Duration(seconds: 8), onTimeout: () {});
   runApp(const StockApp());

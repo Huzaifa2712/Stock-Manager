@@ -160,7 +160,7 @@ class _HomePageState extends State<HomePage> {
             onAction: () => widget.onTab(3),
           ),
           SizedBox(
-            height: 100,
+            height: 108,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: sections.length + 1,
@@ -239,7 +239,11 @@ class _HomePageState extends State<HomePage> {
           ),
           Expanded(
             child: recent.isEmpty
-                ? const EmptyNote(text: 'Abhi koi item nahi. "Add item" se shuru karein.')
+                ? const Padding(
+                    // Keeps the text clear of the floating Add item button.
+                    padding: EdgeInsets.only(bottom: 80),
+                    child: EmptyNote(text: 'Abhi koi item nahi. "Add item" se shuru karein.'),
+                  )
                 : ListView.builder(
                     padding: const EdgeInsets.only(bottom: 100),
                     itemCount: recent.length,
@@ -292,9 +296,13 @@ class _HomeHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Stock Manager',
-                    style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
                 Text('Manage • Track • Care',
-                    style: TextStyle(color: Colors.white70, fontSize: 12.5)),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: Colors.white70, fontSize: 12)),
               ],
             ),
           ),

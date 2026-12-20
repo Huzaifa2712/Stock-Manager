@@ -5,6 +5,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'store.dart';
+
 /// The one group this phone belongs to (shared stock with family or shop).
 final GroupService group = GroupService();
 
@@ -29,6 +31,7 @@ class GroupService extends ChangeNotifier {
     try {
       final p = await SharedPreferences.getInstance();
       groupId = p.getString(_prefKey);
+      store.useGroup(groupId);
       if (groupId != null) await _fetch();
     } catch (_) {
       // Offline. We still know the group id, so details come back later.
@@ -54,6 +57,7 @@ class GroupService extends ChangeNotifier {
       groupName = name;
       inviteCode = code;
       await _save();
+      store.useGroup(gid);
     });
   }
 
@@ -73,6 +77,7 @@ class GroupService extends ChangeNotifier {
       groupId = gid;
       await _fetch();
       await _save();
+      store.useGroup(gid);
     });
   }
 
@@ -106,6 +111,7 @@ class GroupService extends ChangeNotifier {
   }
 
   Future<void> _forget() async {
+    store.useGroup(null);
     groupId = null;
     groupName = null;
     inviteCode = null;

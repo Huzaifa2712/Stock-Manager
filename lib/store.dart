@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -18,6 +20,10 @@ class Store extends ChangeNotifier {
   List<StockItem> items = [];
   List<Expense> expenses = [];
   bool loaded = false;
+
+  String? _groupId;
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _itemSub;
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _expenseSub;
 
   Future<void> load() async {
     try {
@@ -57,31 +63,114 @@ class Store extends ChangeNotifier {
     _persist().catchError((_) {});
   }
 
+  // ---- Group sharing -------------------------------------------------------
+
+  /// Shares items and expenses with a group, so every member sees the same stock.
+  /// Pass null to stop sharing (the data stays on this phone).
+  void useGroup(String? gid) {
+    if (gid == _groupId) return;
+    _itemSub?.cancel();
+    _expenseSub?.cancel();
+    _itemSub = null;
+    _expenseSub = null;
+    _groupId = gid;
+    if (gid == null) return;
+
+    final root = FirebaseFirestore.instance.collection('groups').doc(gid);
+
+    var firstItems = true;
+    _itemSub = root.collection('items').snapshots().listen((snap) {
+      final remote = snap.docs.map((d) => StockItem.fromJson(d.data())).toList();
+      if (firstItems) {
+        // First snapshot in this group: upload items this phone has that the group lacks.
+        final remoteIds = snap.docs.map((d) => d.id).toSet();
+        final extra = items.where((it) => !remoteIds.contains(it.id)).toList();
+        for (final it in extra) {
+          _cloudSet('items', it.id, it.toJson());
+        }
+        items = [...remote, ...extra];
+        firstItems = false;
+      } else {
+        items = remote;
+      }
+      notifyListeners();
+      _persist().catchError((_) {});
+    }, onError: (_) {});
+
+    var firstExpenses = true;
+    _expenseSub = root.collection('expenses').snapshots().listen((snap) {
+      final remote = snap.docs.map((d) => Expense.fromJson(d.data())).toList();
+      if (firstExpenses) {
+        final remoteIds = snap.docs.map((d) => d.id).toSet();
+        final extra = expenses.where((e) => !remoteIds.contains(e.id)).toList();
+        for (final e in extra) {
+          _cloudSet('expenses', e.id, e.toJson());
+        }
+        expenses = [...remote, ...extra];
+        firstExpenses = false;
+      } else {
+        expenses = remote;
+      }
+      notifyListeners();
+      _persist().catchError((_) {});
+    }, onError: (_) {});
+  }
+
+  void _cloudSet(String collection, String id, Map<String, dynamic> data) {
+    final gid = _groupId;
+    if (gid == null) return;
+    FirebaseFirestore.instance
+        .collection('groups')
+        .doc(gid)
+        .collection(collection)
+        .doc(id)
+        .set(data)
+        .catchError((_) {});
+  }
+
+  void _cloudDelete(String collection, String id) {
+    final gid = _groupId;
+    if (gid == null) return;
+    FirebaseFirestore.instance
+        .collection('groups')
+        .doc(gid)
+        .collection(collection)
+        .doc(id)
+        .delete()
+        .catchError((_) {});
+  }
+
+  // ---- Items ---------------------------------------------------------------
+
   void addItem(StockItem it) {
     items.add(it);
+    _cloudSet('items', it.id, it.toJson());
     save();
   }
 
   void removeItem(String id) {
     items.removeWhere((e) => e.id == id);
+    _cloudDelete('items', id);
     save();
   }
 
   void changeQty(StockItem it, int delta) {
     final next = it.qty + delta;
     it.qty = next < 0 ? 0 : (next > 9999 ? 9999 : next);
+    _cloudSet('items', it.id, it.toJson());
     save();
   }
 
   /// Applies a change decided by the assistant.
   void applyAction(AssistantAction action) {
     if (action is AddItemAction) {
-      items.add(action.item);
-      save();
+      addItem(action.item);
     } else if (action is ChangeQtyAction) {
       changeQty(action.item, action.delta);
     }
   }
+
+  // ---- Sections (kept on this phone) ---------------------------------------
 
   /// Returns false if the name is empty or already exists.
   bool addSection(String name) {
@@ -101,13 +190,17 @@ class Store extends ChangeNotifier {
     return true;
   }
 
+  // ---- Expenses ------------------------------------------------------------
+
   void addExpense(Expense e) {
     expenses.insert(0, e);
+    _cloudSet('expenses', e.id, e.toJson());
     save();
   }
 
   void removeExpense(String id) {
     expenses.removeWhere((e) => e.id == id);
+    _cloudDelete('expenses', id);
     save();
   }
 }
