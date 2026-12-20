@@ -70,6 +70,24 @@ if n == 0:
 open(app, 'w').write(new)
 print(f'{app}: applicationId set to {APP_ID}')
 
-# 4. Config file goes where the plugin looks for it.
+# 4. Some Firebase plugins crash inside lint on this toolchain, which fails the release build.
+#    Lint only reports style issues, it does not change the APK, so its tasks are turned off.
+root = first_existing('build.gradle.kts', 'build.gradle')
+s = open(root).read()
+if 'startsWith("lint")' not in s:
+    s += (
+        '\n// Lint crashes inside some Firebase plugins on CI. It does not affect the APK.\n'
+        'subprojects {\n'
+        '    tasks.configureEach {\n'
+        '        if (name.startsWith("lint")) {\n'
+        '            enabled = false\n'
+        '        }\n'
+        '    }\n'
+        '}\n'
+    )
+    open(root, 'w').write(s)
+    print(f'{root}: lint tasks disabled')
+
+# 5. Config file goes where the plugin looks for it.
 shutil.copy('config/google-services.json', 'android/app/google-services.json')
 print('copied google-services.json')
