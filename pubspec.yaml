@@ -11,6 +11,9 @@ dependencies:
     sdk: flutter
   shared_preferences: ^2.2.3
   speech_to_text: ^7.0.0
+  firebase_core: ^3.6.0
+  firebase_auth: ^5.3.1
+  cloud_firestore: ^5.4.4
 
 dev_dependencies:
   flutter_test:

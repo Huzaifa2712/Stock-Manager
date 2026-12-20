@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'cloud.dart';
 import 'home_page.dart';
 import 'inventory_page.dart';
 import 'reports_page.dart';
@@ -9,9 +10,10 @@ import 'store.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   store.load();
+  await initFirebase();
   runApp(const StockApp());
 }
 

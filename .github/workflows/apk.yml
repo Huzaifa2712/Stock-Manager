@@ -40,6 +40,9 @@ jobs:
           open(p, 'w').write(s)
           PY
 
+      - name: Connect Firebase to the Android project
+        run: python3 scripts/patch_android_firebase.py
+
       - name: Install packages
         run: flutter pub get
 

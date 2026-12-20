@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "448350201961",
+    "project_id": "stock-manager-0",
+    "storage_bucket": "stock-manager-0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:448350201961:android:64e83e3a642c29609b1af8",
+        "android_client_info": {
+          "package_name": "com.huzaifa.stockmanager"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "448350201961-bqnok8f9n1tp34ok9m7ssjj9dgmmrimp.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAIVEZKG75M2ouq_VjD3mJ-pCb_cGN6R7M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "448350201961-bqnok8f9n1tp34ok9m7ssjj9dgmmrimp.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
