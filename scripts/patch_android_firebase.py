@@ -60,6 +60,16 @@ else:
           f'    id "{PLUGIN}"',
           'app plugins block')
 
-# 3. Config file goes where the plugin looks for it.
+# 3. Application ID must match the Firebase app: flutter create builds it as
+#    org + project name, which gives a different ID. Force the registered one.
+APP_ID = 'com.huzaifa.stockmanager'
+s = open(app).read()
+new, n = re.subn(r'applicationId\s*=?\s*"[^"]*"', f'applicationId = "{APP_ID}"', s)
+if n == 0:
+    sys.exit('Could not find applicationId in ' + app)
+open(app, 'w').write(new)
+print(f'{app}: applicationId set to {APP_ID}')
+
+# 4. Config file goes where the plugin looks for it.
 shutil.copy('config/google-services.json', 'android/app/google-services.json')
 print('copied google-services.json')
