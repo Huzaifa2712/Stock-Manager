@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'group_card.dart';
 import 'sheets.dart';
 import 'store.dart';
 import 'theme.dart';
@@ -36,6 +37,8 @@ class SettingsScreen extends StatelessWidget {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
                   children: [
+                    const SectionTitle(title: 'Group'),
+                    const GroupCard(),
                     const SectionTitle(title: 'Sections'),
                     for (final s in store.sections)
                       Container(
