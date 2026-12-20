@@ -4,7 +4,7 @@ import 'models.dart';
 
 const kPrimary = Color(0xFF1E8A56);
 const kPrimaryDark = Color(0xFF145A39);
-const kBg = Color(0xFFF3F5F4);
+const kBg = Color(0xFFE8F5EE);
 const kInk = Color(0xFF1B2620);
 const kMuted = Color(0xFF6B7A72);
 
@@ -35,15 +35,15 @@ ThemeData buildTheme() {
 ({Color bg, Color accent, IconData icon}) sectionStyle(String name) {
   final n = name.toLowerCase();
   if (n.contains('groc') || n.contains('kiryana')) {
-    return (bg: const Color(0xFFE3F6EA), accent: kPrimary, icon: Icons.shopping_basket_rounded);
+    return (bg: const Color(0xFFBDEBD0), accent: kPrimary, icon: Icons.shopping_basket_rounded);
   }
   if (n.contains('med') || n.contains('dawa')) {
-    return (bg: const Color(0xFFE4EFFD), accent: const Color(0xFF2378D8), icon: Icons.medication_rounded);
+    return (bg: const Color(0xFFBBD8FA), accent: const Color(0xFF1F6FE0), icon: Icons.medication_rounded);
   }
   if (n.contains('clean') || n.contains('safai')) {
-    return (bg: const Color(0xFFE2F4F7), accent: const Color(0xFF128AA0), icon: Icons.cleaning_services_rounded);
+    return (bg: const Color(0xFFB5E6F0), accent: const Color(0xFF0E9DB5), icon: Icons.cleaning_services_rounded);
   }
-  return (bg: const Color(0xFFF0EAFB), accent: const Color(0xFF7C4DD6), icon: Icons.category_rounded);
+  return (bg: const Color(0xFFD9C8F7), accent: const Color(0xFF7C4DD6), icon: Icons.category_rounded);
 }
 
 Color statusColor(StockStatus s) {
