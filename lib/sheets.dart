@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'assistant_core.dart';
+import 'cloud_ai.dart';
 import 'models.dart';
 import 'store.dart';
 import 'theme.dart';
@@ -359,7 +360,7 @@ class _AssistantSheetState extends State<AssistantSheet> {
   final _scroll = ScrollController();
   final List<_Msg> _msgs = [
     const _Msg(
-      text: 'Assalam-o-Alaikum! Main offline assistant hun. Stock ke bare mein likhein ya mic dabakar bolein.',
+      text: 'Assalam-o-Alaikum! Main aap ka stock assistant hun. Kuch bhi poochhein, ya mic dabakar bolein.',
       fromUser: false,
     ),
   ];
@@ -373,7 +374,7 @@ class _AssistantSheetState extends State<AssistantSheet> {
     super.dispose();
   }
 
-  void _send([String? override]) {
+  Future<void> _send([String? override]) async {
     final text = (override ?? _c.text).trim();
     if (text.isEmpty) return;
     final res = handleCommand(
@@ -382,12 +383,42 @@ class _AssistantSheetState extends State<AssistantSheet> {
       sections: store.sections,
       expenses: store.expenses,
     );
-    if (res.action != null) store.applyAction(res.action!);
-    setState(() {
-      _msgs.add(_Msg(text: text, fromUser: true));
-      _msgs.add(_Msg(text: res.text, fromUser: false, items: res.items));
-    });
     _c.clear();
+
+    // Stock changes always go through the offline rules: they are exact and safe.
+    if (res.action != null) {
+      store.applyAction(res.action!);
+      _addPair(text, res.text, res.items);
+      return;
+    }
+
+    // Anything else is a conversation: ask Gemini, fall back to the offline reply.
+    setState(() => _msgs.add(_Msg(text: text, fromUser: true)));
+    _scrollDown();
+    final ai = await askGemini(
+      text,
+      items: store.items,
+      sections: store.sections,
+      expenses: store.expenses,
+    );
+    if (!mounted) return;
+    setState(() {
+      _msgs.add(ai != null
+          ? _Msg(text: ai, fromUser: false)
+          : _Msg(text: res.text, fromUser: false, items: res.items));
+    });
+    _scrollDown();
+  }
+
+  void _addPair(String userText, String reply, List<StockItem> items) {
+    setState(() {
+      _msgs.add(_Msg(text: userText, fromUser: true));
+      _msgs.add(_Msg(text: reply, fromUser: false, items: items));
+    });
+    _scrollDown();
+  }
+
+  void _scrollDown() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scroll.hasClients) {
         _scroll.animateTo(
